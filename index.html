@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DermaScan – AI skin lesion classifier</title>
+<meta name="claude:search" content="DermaScan is a skin disease classification website. A person uploads a photo of a skin lesion and an AI vision model ranks the most likely of seven common conditions (melanoma, nevus, basal cell carcinoma and others) with confidence bars. Clean clinical teal look with light and dark modes. Similar to a dermatology image classifier or skin cancer screening demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#10282e;--muted:#566b71;--bg:#f2f6f6;--card:#fff;--alt:#e7f0f0;--line:#d6e1e2;--teal:#0d6b73;--teal-d:#084a50;--mint:#cfeceb;--on-teal:#fff;--warn:#a93f17;--warn-bg:#fbe6dc;--ok:#18703f;--ok-bg:#dcf1e4;--amb:#7a5d00;--amb-bg:#fbf0c8;--foot:#10282e;--foot-t:#c5d6d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6f0f1;--muted:#9bb2b6;--bg:#0c1a1d;--card:#13262a;--alt:#102226;--line:#25414610;--line:#274248;--teal:#4fc1c9;--teal-d:#7fd6dc;--mint:#173c40;--on-teal:#06262a;--warn:#ff9b73;--warn-bg:#3d2117;--ok:#6fdc9f;--ok-bg:#15331f;--amb:#f1cf62;--amb-bg:#372c06;--foot:#091316;--foot-t:#9bb2b6}}
+:root[data-theme="dark"]{--ink:#e6f0f1;--muted:#9bb2b6;--bg:#0c1a1d;--card:#13262a;--alt:#102226;--line:#274248;--teal:#4fc1c9;--teal-d:#7fd6dc;--mint:#173c40;--on-teal:#06262a;--warn:#ff9b73;--warn-bg:#3d2117;--ok:#6fdc9f;--ok-bg:#15331f;--amb:#f1cf62;--amb-bg:#372c06;--foot:#091316;--foot-t:#9bb2b6}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(70px + env(safe-area-inset-top,0px))}
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:11}
+nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+.logo{font-family:"Bricolage Grotesque";font-weight:700;font-size:1.25rem;text-decoration:none;color:var(--ink);display:flex;gap:9px;align-items:center}
+.logo i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f0c9a8 0 30%,var(--teal) 31% 100%)}
+nav ul{display:flex;gap:24px;list-style:none;margin:0;padding:0;font-size:.95rem}nav a{text-decoration:none;color:var(--muted)}nav a:hover{color:var(--teal)}
+.hero{padding:52px 0 34px;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:start}
+.hero h1{font-size:clamp(2.1rem,4.6vw,3.3rem);letter-spacing:-.02em}
+.lead{color:var(--muted);font-size:1.1rem;max-width:46ch;margin:16px 0 0}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.badges span{background:var(--mint);color:var(--teal-d);padding:4px 12px;border-radius:99px;font-size:.85rem;font-weight:500}
+.tips{margin:22px 0 0;padding:0;list-style:none;color:var(--muted);font-size:.95rem}.tips li{padding-left:22px;position:relative;margin:6px 0}.tips li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 14px 34px -22px rgba(16,40,46,.55)}
+#drop{border:2px dashed var(--line);border-radius:14px;min-height:230px;display:grid;place-items:center;text-align:center;padding:18px;cursor:pointer;transition:.15s;background:var(--bg)}
+#drop:hover,#drop.over,#drop:focus-visible{border-color:var(--teal);background:var(--mint);outline:none}
+#drop strong{display:block;font-size:1.05rem}#drop small{color:var(--muted)}
+#preview{max-width:100%;max-height:300px;border-radius:10px;display:none}
+.row{display:flex;gap:10px;margin-top:14px}
+button{font:inherit;font-weight:600;border-radius:10px;padding:11px 18px;cursor:pointer;border:1px solid var(--teal);color:var(--teal);background:var(--card)}
+#go{background:var(--teal);color:var(--on-teal);flex:1}#go:hover:not(:disabled){filter:brightness(.92)}#go:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#out{margin-top:18px;display:none}
+.top{display:flex;justify-content:space-between;align-items:start;gap:12px}.top h3{font-size:1.35rem}
+.tag{padding:3px 11px;border-radius:99px;font-size:.8rem;font-weight:600;white-space:nowrap;display:inline-block}
+.Cancer{background:var(--warn-bg);color:var(--warn)}.Pre-cancerous{background:var(--amb-bg);color:var(--amb)}.Benign{background:var(--ok-bg);color:var(--ok)}
+.about{color:var(--muted);margin:6px 0 14px}
+.bar{margin:9px 0}.bar>div:first-child{display:flex;justify-content:space-between;font-size:.92rem;gap:10px}
+.track{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:4px}.fill{height:100%;background:var(--teal);width:0;transition:width .7s}
+.msg{padding:12px 14px;border-radius:10px;margin-top:14px;font-size:.93rem}.err{background:var(--warn-bg);color:var(--warn);display:none}
+.note{background:var(--amb-bg);color:var(--amb);margin:0 0 14px}
+.obs{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:.92rem;color:var(--muted);margin-top:12px}
+.small{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:8px}@keyframes s{to{transform:rotate(360deg)}}
+section{padding:54px 0}section h2{font-size:2rem;margin-bottom:10px}section .wrap>p{color:var(--muted);max-width:62ch}
+.alt{background:var(--alt)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px;counter-reset:n}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;counter-increment:n}
+.steps div::before{content:counter(n);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:var(--on-teal);font-weight:600;margin-bottom:10px}
+.steps h3{font-size:1.05rem;margin-bottom:4px}.steps p{margin:0;color:var(--muted);font-size:.93rem}
+.tbl{overflow-x:auto;margin-top:24px}table{width:100%;min-width:560px;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:.95rem}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--alt);font-weight:600}tr:last-child td{border:0}
+.tech{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.tech div{border-left:4px solid var(--teal);background:var(--card);padding:14px 18px;border-radius:0 12px 12px 0}.tech b{display:block}.tech span{color:var(--muted);font-size:.93rem}
+footer{background:var(--foot);color:var(--foot-t);padding:30px 0;font-size:.9rem}footer b{color:#fff}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.steps,.tech{grid-template-columns:1fr 1fr}nav ul{display:none}}
+@media(max-width:520px){.steps,.tech{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<a class="logo" href="#top"><i></i>DermaScan</a>
+<ul><li><a href="#analyze">Analyze</a></li><li><a href="#how">How it works</a></li><li><a href="#conditions">Conditions</a></li><li><a href="#about">About</a></li></ul>
+</nav></div></header>
+
+<main id="top">
+<div class="wrap hero" id="analyze">
+  <div>
+    <h1>Check a skin lesion photo in seconds</h1>
+    <p class="lead">Upload a close-up photo and DermaScan ranks which of seven common skin conditions it most resembles.</p>
+    <div class="badges"><span>AI vision model</span><span>HAM10000 categories</span><span>7 classes</span></div>
+    <ul class="tips"><li>Use bright, even light and keep the lesion in focus</li><li>Fill the frame with the lesion and the skin around it</li><li>Avoid filters, shadows and hair covering the area</li></ul>
+  </div>
+  <div class="panel">
+    <div class="msg note" id="noai" style="display:none"><b>AI analysis isn't available in this view.</b> Open this page while signed in to Claude to use the classifier.</div>
+    <div id="drop" tabindex="0" role="button" aria-label="Choose or drop an image">
+      <div id="hint"><strong>Drop an image here or click to browse</strong><small>JPG or PNG, up to 8 MB</small></div>
+      <img id="preview" alt="Selected lesion preview">
+    </div>
+    <input id="file" type="file" accept="image/*" hidden>
+    <div class="row"><button id="go" disabled>Analyze image</button><button id="reset" type="button">Clear</button></div>
+    <div class="msg err" id="err" role="alert"></div>
+    <div id="out" aria-live="polite">
+      <div class="top"><h3 id="name"></h3><span class="tag" id="risk"></span></div>
+      <p class="about" id="about"></p>
+      <div id="bars"></div>
+      <div class="obs" id="obs"></div>
+      <p class="small">This is an educational demo, not a medical diagnosis. See a dermatologist about any new, changing, bleeding or painful skin lesion.</p>
+    </div>
+  </div>
+</div>
+
+<section id="how"><div class="wrap">
+<h2>How it works</h2><p>Your photo is resized in your browser, then analysed by a multimodal AI model that scores it against seven lesion categories.</p>
+<div class="steps">
+<div><h3>Upload</h3><p>Choose or drop a lesion photo.</p></div>
+<div><h3>Prepare</h3><p>The image is scaled down to 1024 px on your device.</p></div>
+<div><h3>Classify</h3><p>The model compares visual features such as colour, border and texture with each class.</p></div>
+<div><h3>Report</h3><p>The three closest matches appear with confidence percentages.</p></div>
+</div></div></section>
+
+<section id="conditions" class="alt"><div class="wrap">
+<h2>Conditions it recognises</h2><p>The seven diagnostic categories of the HAM10000 dermatoscopic dataset.</p>
+<div class="tbl"><table><thead><tr><th>Code</th><th>Condition</th><th>Type</th><th>Description</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div></section>
+
+<section id="about"><div class="wrap">
+<h2>About this project</h2><p>A mini project on automated skin disease classification. The website covers the full flow: image upload, preprocessing, multi-class prediction, confidence reporting and risk labelling.</p>
+<div class="tech">
+<div><b>Model</b><span>Multimodal AI vision model, prompted as a 7-class classifier</span></div>
+<div><b>Classes</b><span>akiec, bcc, bkl, df, mel, nv, vasc</span></div>
+<div><b>Frontend</b><span>HTML, CSS, vanilla JavaScript</span></div>
+<div><b>Preprocessing</b><span>Client-side canvas resize and JPEG compression</span></div>
+<div><b>Output</b><span>Top-3 probabilities, risk level, visual observations</span></div>
+<div><b>Limits</b><span>Not a trained medical device; accuracy is not clinically validated</span></div>
+</div></div></section>
+</main>
+
+<footer><div class="wrap"><b>Disclaimer:</b> DermaScan is an educational project. Its output is not a medical diagnosis and must not replace advice from a qualified doctor.</div></footer>
+
+<script>
+const INFO={
+akiec:["Actinic keratosis / Bowen’s disease","Pre-cancerous","Rough, scaly patches from long-term sun exposure that can progress to squamous cell carcinoma."],
+bcc:["Basal cell carcinoma","Cancer","The most common skin cancer. It grows slowly and rarely spreads, but needs treatment."],
+bkl:["Benign keratosis","Benign","Non-cancerous growths such as seborrheic keratosis or solar lentigo."],
+df:["Dermatofibroma","Benign","A small, firm, harmless nodule, often on the legs."],
+mel:["Melanoma","Cancer","The most serious skin cancer. Early detection greatly improves outcomes."],
+nv:["Melanocytic nevus","Benign","A common mole. Most are harmless, but changes in shape or colour should be checked."],
+vasc:["Vascular lesion","Benign","Angiomas and haemorrhages caused by blood-vessel changes."]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("rows").innerHTML=Object.entries(INFO).map(([c,[n,r,d]])=>`<tr><td><b>${c}</b></td><td>${esc(n)}</td><td><span class="tag ${r}">${r}</span></td><td>${esc(d)}</td></tr>`).join("");
+
+let file=null,sample=null;
+claude.use("sample").then(s=>{sample=s;if(!s)$("noai").style.display="block"}).catch(()=>{$("noai").style.display="block"});
+
+const drop=$("drop"),inp=$("file");
+function showErr(m){$("err").textContent=m;$("err").style.display="block"}
+function setFile(f){
+  if(!f||!f.type.startsWith("image/"))return showErr("Please choose an image file (JPG or PNG).");
+  if(f.size>8*1024*1024)return showErr("That image is over 8 MB. Choose a smaller one.");
+  file=f;$("err").style.display="none";$("out").style.display="none";
+  $("preview").src=URL.createObjectURL(f);$("preview").style.display="block";$("hint").style.display="none";$("go").disabled=false;
+}
+function clearAll(){file=null;inp.value="";$("preview").style.display="none";$("hint").style.display="block";$("go").disabled=true;$("out").style.display="none";$("err").style.display="none"}
+drop.onclick=()=>inp.click();
+drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
+inp.onchange=()=>setFile(inp.files[0]);
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>setFile(e.dataTransfer.files[0]));
+$("reset").onclick=clearAll;
+
+function shrink(f){return new Promise((res,rej)=>{
+  const img=new Image();img.onload=()=>{
+    const k=Math.min(1,1024/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>b?res(b):rej(new Error("Could not process the image.")),"image/jpeg",.88)};
+  img.onerror=()=>rej(new Error("Could not read that image."));img.src=URL.createObjectURL(f)})}
+
+const PROMPT=`You are the classification engine of a student skin-lesion research demo. Look at the attached image and classify it into the HAM10000 categories:
+akiec (actinic keratosis / Bowen's disease), bcc (basal cell carcinoma), bkl (benign keratosis), df (dermatofibroma), mel (melanoma), nv (melanocytic nevus), vasc (vascular lesion).
+Reply with ONLY compact JSON, no markdown, in this shape:
+{"is_skin_lesion":true,"probabilities":{"akiec":0,"bcc":0,"bkl":0,"df":0,"mel":0,"nv":0,"vasc":0},"observations":"one or two plain sentences on colour, border, symmetry and texture"}
+The seven probabilities are percentages that sum to 100. If the image is not a photo of skin or a skin lesion, set is_skin_lesion to false and put the reason in observations. Be calibrated: use lower confidence when the image is blurry or ambiguous.`;
+
+$("go").onclick=async()=>{
+  if(!sample)return showErr("AI analysis isn't available in this view. Open the page while signed in to Claude.");
+  const btn=$("go");btn.disabled=true;btn.innerHTML='<span class="spin"></span>Analyzing…';$("err").style.display="none";
+  try{
+    const lim=await sample.limits();
+    if(!lim.images)throw new Error("Image analysis isn't enabled for this viewer.");
+    const blob=await shrink(file);
+    const r=await sample(PROMPT,{images:[blob],modelTier:"default",cache:false});
+    const m=r.text.replace(/```json|```/g,"").match(/\{[\s\S]*\}/);
+    if(!m)throw new Error("The model's answer could not be read. Try again.");
+    const d=JSON.parse(m[0]);
+    if(d.is_skin_lesion===false)throw new Error(d.observations||"This doesn't look like a skin lesion photo.");
+    const top=Object.keys(INFO).map(c=>({c,p:Math.max(0,Number(d.probabilities&&d.probabilities[c])||0)})).sort((a,b)=>b.p-a.p).slice(0,3);
+    const t=INFO[top[0].c];
+    $("name").textContent=t[0];$("risk").textContent=t[1];$("risk").className="tag "+t[1];$("about").textContent=t[2];
+    $("bars").innerHTML=top.map(x=>`<div class="bar"><div><span>${esc(INFO[x.c][0])}</span><b>${x.p.toFixed(1)}%</b></div><div class="track"><div class="fill" data-w="${Math.min(100,x.p)}"></div></div></div>`).join("");
+    $("obs").textContent="Observations: "+(d.observations||"None reported.");
+    $("out").style.display="block";
+    requestAnimationFrame(()=>document.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
+  }catch(e){showErr(e.code==="not_granted"?"Permission was declined. Allow AI analysis to use the classifier.":e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":(e.message||"Something went wrong. Try again."))}
+  btn.innerHTML="Analyze image";btn.disabled=false;
+};
+</script>
+</body>
+</html>
